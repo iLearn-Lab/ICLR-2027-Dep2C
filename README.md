@@ -94,7 +94,7 @@ At decoding step $s$, let $\mathcal{M} _ s$ denote masked token indices and $\ov
 
    $$w _ {t,k} = \frac{N}{n _ t} a _ t b _ {t,k}, \qquad \frac{1}{N} \sum _ t \sum _ {k \in \mathcal{I} _ t} w _ {t,k} = 1$$
 
-3. **Token-Weighted RL**: Group-normalized multi-reward advantages $\widehat{A} _ g$ are redistributed to individual token commitments via stop-gradient weights $\widehat{A} _ {g,t,k} = \widehat{A} _ g \, \operatorname{sg}(w _ {g,t,k})$ for fine-grained policy optimization.
+3. **Token-Weighted RL**: Group-normalized multi-reward advantages $\widehat{A} _ g$ are redistributed to individual token commitments via stop-gradient weights $\widehat{A} _ {g,t,k} = \widehat{A} _ g \mathrm{sg}(w _ {g,t,k})$ for fine-grained policy optimization.
 
 ### 3. Dep2C-Decoding: Intra-Step Dependency for Coordinated Decoding
 
