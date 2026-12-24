@@ -202,7 +202,7 @@ We release our **Dep2C-Credit** post-trained weights for both **Lumina-DiMOO** a
 | Model | Base Backbone | Training Setup | Format | GenEval ↑ | DPG-Bench ↑ | Download |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
 | **Lumina-DiMOO + Dep2C** | [`Alpha-VLLM/Lumina-DiMOO`](https://huggingface.co/Alpha-VLLM/Lumina-DiMOO) | PEFT LoRA (`r=32, α=64`, Step 3800) | `safetensors` (~256 MB) | **0.92** | **83.69** | [🤗 Hugging Face](https://huggingface.co/Lin2408/Dep2C-Lumina-DiMOO-LoRA) |
-| **Show-o + Dep2C** | [`showlab/show-o-512x512`](https://huggingface.co/showlab/show-o-512x512) | Full-Parameter (Step 400) | `safetensors` / `.pth` | **0.86** | **84.37** | [🤗 Hugging Face](https://huggingface.co/Lin2408/Dep2C-Show-o-Step400) |
+| **Show-o + Dep2C** | [`showlab/show-o-512x512`](https://huggingface.co/showlab/show-o-512x512) | Full-Parameter (Step 400) | `safetensors` / `.pth` | **0.86** | **84.37** | [🤗 Hugging Face](https://huggingface.co/Lin2408/Dep2C-Show-o) |
 
 <details>
 <summary><b>Required Base Backbones & Tokenizers</b></summary>
