@@ -161,9 +161,26 @@ At decoding step $s$, let $\mathcal{M}_s$ denote masked token indices and $\over
 
 ### 5. Qualitative Comparisons
 
+#### Compositional Generation on GenEval (Show-o & Lumina-DiMOO)
+
 <p align="center">
   <img src="assets/qualitative.png" width="95%" alt="Qualitative Comparisons on GenEval"><br>
-  <em><b>Figure 3: Qualitative comparisons on GenEval</b> across Show-o and Lumina-DiMOO backbones.</em>
+  <em><b>Figure 3: Qualitative comparisons on GenEval</b> across Show-o and Lumina-DiMOO backbones, showing improved spatial relations, attribute binding, and object counting over pretrained models and Mask-GRPO.</em>
+</p>
+
+#### Complex Prompt Following & Visual Quality on Show-o (CLIP Reward)
+
+<p align="center">
+  <img src="assets/qualitative_showo_clip_1.png" width="92%" alt="Qualitative Comparison on Show-o with CLIP Reward (Part 1)"><br>
+  <img src="assets/qualitative_showo_clip_2.png" width="92%" alt="Qualitative Comparison on Show-o with CLIP Reward (Part 2)"><br>
+  <em><b>Figures 4 & 5: Additional qualitative comparisons on Show-o with CLIP reward.</b> Compared with pretrained Show-o and Mask-GRPO, <b>Dep2C</b> captures complex prompt semantics while producing substantially sharper textures, richer details, and stronger structural coherence.</em>
+</p>
+
+#### Diverse Complex Generations on Lumina-DiMOO
+
+<p align="center">
+  <img src="assets/qualitative_lumina_more.png" width="90%" alt="Additional Qualitative Results of Dep2C on Lumina-DiMOO"><br>
+  <em><b>Figure 6: Additional qualitative generations of Dep2C on Lumina-DiMOO</b> across diverse DPG-Bench prompts involving multi-object scenes, fine-grained visual text, and complex spatial/attribute compositions.</em>
 </p>
 
 ---
