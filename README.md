@@ -22,6 +22,7 @@
 <p>
   <a href="#-citation"><img src="https://img.shields.io/badge/ICLR%202027-Paper-blue" alt="Paper"></a>
   <a href="#-citation"><img src="https://img.shields.io/badge/arXiv-Paper-b31b1b.svg" alt="arXiv"></a>
+  <a href="#-released-checkpoints"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Checkpoints-yellow" alt="Checkpoints"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green.svg" alt="License"></a>
 </p>
 
@@ -32,7 +33,8 @@
 ## 📢 News
 
 - **[2027]** 🎉 **Dep2C** has been accepted to **ICLR 2027**!
-- **[Coming Soon]** Code, pretrained checkpoints, and evaluation scripts are being organized and will be released soon.
+- **[2027]** 🤗 Released the **Lumina-DiMOO Dep2C-Credit LoRA** (`step-3800`) and **Show-o Dep2C-Credit Checkpoint** (`step-400`)!
+- **[Coming Soon]** Training and evaluation code scripts are being organized and will be released soon.
 
 ---
 
@@ -182,6 +184,31 @@ At decoding step $s$, let $\mathcal{M}_s$ denote masked token indices and $\over
   <img src="assets/qualitative_lumina_more.png" width="90%" alt="Additional Qualitative Results of Dep2C on Lumina-DiMOO"><br>
   <em><b>Figure 6: Additional qualitative generations of Dep2C on Lumina-DiMOO</b> across diverse DPG-Bench prompts involving multi-object scenes, fine-grained visual text, and complex spatial/attribute compositions.</em>
 </p>
+
+---
+
+## 🤗 Released Checkpoints
+
+We release our **Dep2C-Credit** post-trained weights for both **Lumina-DiMOO** and **Show-o** ($512 \times 512$ resolution), optimized with mixed rewards (**GenEval** `1.0` + **UnifiedReward** `0.2` + **HPSv3** `0.1` + **CLIP** `0.1`):
+
+| Model | Base Backbone | Training Setup | Format | GenEval ↑ | DPG-Bench ↑ | Download |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| **Lumina-DiMOO + Dep2C** | [`Alpha-VLLM/Lumina-DiMOO`](https://huggingface.co/Alpha-VLLM/Lumina-DiMOO) | PEFT LoRA (`r=32, α=64`, Step 3800) | `safetensors` (~256 MB) | **0.92** | **83.69** | [🤗 Hugging Face](https://huggingface.co/Lin2408/Dep2C-Lumina-DiMOO-LoRA) |
+| **Show-o + Dep2C** | [`showlab/show-o-512x512`](https://huggingface.co/showlab/show-o-512x512) | Full-Parameter (Step 400) | `safetensors` / `.pth` | **0.86** | **84.37** | [🤗 Hugging Face](https://huggingface.co/Lin2408/Dep2C-Show-o-Step400) |
+
+<details>
+<summary><b>Required Base Backbones & Tokenizers</b></summary>
+
+<br>
+
+| Backbone | Component | Official Hugging Face Repository |
+| :--- | :--- | :--- |
+| **Lumina-DiMOO** | Base Model & VQ-VAE | [`Alpha-VLLM/Lumina-DiMOO`](https://huggingface.co/Alpha-VLLM/Lumina-DiMOO) |
+| **Show-o (512×512)** | Multimodal Backbone | [`showlab/show-o-512x512`](https://huggingface.co/showlab/show-o-512x512) |
+| **Show-o** | VQ Tokenizer (MAGVIT-v2) | [`showlab/magvitv2`](https://huggingface.co/showlab/magvitv2) |
+| **Show-o** | Text Tokenizer / LLM (Phi-1.5) | [`microsoft/phi-1_5`](https://huggingface.co/microsoft/phi-1_5) |
+
+</details>
 
 ---
 
