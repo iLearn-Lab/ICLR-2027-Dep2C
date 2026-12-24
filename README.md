@@ -74,27 +74,35 @@ Building on this insight, we propose **Dep2C**, a dependency-aware framework com
 
 ### 1. Attention-Derived Dependency Modeling
 
-At decoding step $s$, let $\mathcal{M}_s$ denote masked token indices and $\overline{A}_s$ denote internal attention averaged over $H$ heads and upper Transformer layers $\mathcal{L}$:
-- **Inter-Step Dependency**: Given $E$ prompt entities with token spans $\mathcal{P}_e$, we compute entity-normalized semantic relevance $\alpha_{s,m}^{(e)}$ from masked-to-prompt attention $A_s^{M \to P}$, and measure how strongly prompt-relevant masked queries depend on a previously committed token $k$ via $f_{s,k} = \frac{1}{E} \sum_{e=1}^{E} \sum_{m \in \mathcal{M}_s} \alpha_{s,m}^{(e)} A_{s,m}^{M \to C_k}$.
-- **Intra-Step Dependency**: Using masked-to-masked attention $A_s^{M \to M}$, we construct an undirected weighted dependency graph over $\mathcal{M}_s$ with symmetric edge weights $D_{s,ij} = \frac{1}{2}\bigl(A_{s,ij}^{M \to M} + A_{s,ji}^{M \to M}\bigr)$ where $D_{s,ii} = 0$, and node dependency degree $d_{s,i} = \sum_{j \in \mathcal{M}_s} D_{s,ij}$.
+At decoding step $s$, let $\mathcal{M} _ s$ denote masked token indices and $\overline{A} _ s$ denote internal attention averaged over $H$ heads and upper Transformer layers $\mathcal{L}$:
+- **Inter-Step Dependency**: Given $E$ prompt entities with token spans $\mathcal{P} _ e$, we compute entity-normalized semantic relevance $\alpha _ {s,m}^{(e)}$ from masked-to-prompt attention $A _ s^{M \to P}$, and measure how strongly prompt-relevant masked queries depend on a previously committed token $k$:
+
+  $$f _ {s,k} = \frac{1}{E} \sum _ {e=1}^{E} \sum _ {m \in \mathcal{M} _ s} \alpha _ {s,m}^{(e)} A _ {s,m}^{M \to C _ k}$$
+
+- **Intra-Step Dependency**: Using masked-to-masked attention $A _ s^{M \to M}$, we construct an undirected weighted dependency graph over $\mathcal{M} _ s$ with $D _ {s,ii} = 0$, symmetric edge weights, and node dependency degree:
+
+  $$D _ {s,ij} = \frac{1}{2}\left(A _ {s,ij}^{M \to M} + A _ {s,ji}^{M \to M}\right), \qquad d _ {s,i} = \sum _ {j \in \mathcal{M} _ s} D _ {s,ij}$$
 
 ### 2. Dep2C-Credit: Inter-Step Dependency for Credit Assignment
 
-1. **Dependency-Based Importance Estimation**: For a token $k \in \mathcal{I}_t$ committed at step $t$, we accumulate its discounted downstream dependencies along the trajectory:
+1. **Dependency-Based Importance Estimation**: For a token $k \in \mathcal{I} _ t$ committed at step $t$, we accumulate its discounted downstream dependencies along the trajectory:
 
-   $$F_k = \sum_{s=t+1}^{T-1} \gamma^{s-t-1} f_{s,k}$$
+   $$F _ k = \sum _ {s=t+1}^{T-1} \gamma^{s-t-1} f _ {s,k}$$
 
-   and clip extreme outliers at the $\eta$-quantile of positive scores to obtain $\widetilde{F}_k$.
-2. **Hierarchical Credit Allocation**: Using step mean importance $q_t = \frac{1}{n_t} \sum_{k \in \mathcal{I}_t} \widetilde{F}_k$, credit is factorized into a **step budget** $a_t \propto (q_t + \epsilon_F)^{\beta_t}$ and a **within-step weight** $b_{t,k} \propto (\widetilde{F}_k + \epsilon_F)^{\beta_s}$, producing globally scale-preserving token weights $w_{t,k} = \frac{N}{n_t} a_t b_{t,k}$ with $\frac{1}{N} \sum_t \sum_{k \in \mathcal{I}_t} w_{t,k} = 1$.
-3. **Token-Weighted RL**: Group-normalized multi-reward advantages $\widehat{A}_g$ are redistributed to individual token commitments via stop-gradient weights $\widehat{A}_{g,t,k} = \widehat{A}_g \, \operatorname{sg}(w_{g,t,k})$ for fine-grained policy optimization.
+   and clip extreme outliers at the $\eta$-quantile of positive scores to obtain $\widetilde{F} _ k$.
+2. **Hierarchical Credit Allocation**: Using step mean importance $q _ t = \frac{1}{n _ t} \sum _ {k \in \mathcal{I} _ t} \widetilde{F} _ k$, credit is factorized into a **step budget** $a _ t \propto (q _ t + \epsilon _ F)^{\beta _ t}$ and a **within-step weight** $b _ {t,k} \propto (\widetilde{F} _ k + \epsilon _ F)^{\beta _ s}$, producing globally scale-preserving token weights:
+
+   $$w _ {t,k} = \frac{N}{n _ t} a _ t b _ {t,k}, \qquad \frac{1}{N} \sum _ t \sum _ {k \in \mathcal{I} _ t} w _ {t,k} = 1$$
+
+3. **Token-Weighted RL**: Group-normalized multi-reward advantages $\widehat{A} _ g$ are redistributed to individual token commitments via stop-gradient weights $\widehat{A} _ {g,t,k} = \widehat{A} _ g \, \operatorname{sg}(w _ {g,t,k})$ for fine-grained policy optimization.
 
 ### 3. Dep2C-Decoding: Intra-Step Dependency for Coordinated Decoding
 
-1. **Dependency-Aware Prioritization**: Candidate masked positions $i \in \mathcal{M}_t$ are prioritized by combining sampled token confidence $c_{t,i}$ with mean-normalized dependency degree $\overline{d}_{t,i}$:
+1. **Dependency-Aware Prioritization**: Candidate masked positions $i \in \mathcal{M} _ t$ are prioritized by combining sampled token confidence $c _ {t,i}$ with mean-normalized dependency degree $\overline{d} _ {t,i}$:
 
-   $$s_{t,i} = c_{t,i} \, \overline{d}_{t,i}^{\,\beta_d}$$
+   $$s _ {t,i} = c _ {t,i} \, \overline{d} _ {t,i}^{\,\beta _ d}$$
 
-2. **Dependency-Constrained Selection**: Candidates are scanned in descending order of $s_{t,i}$ and greedily accepted into the commit set $\mathcal{I}_t$ only if $\max_{j \in \mathcal{I}_t} D_{t,ij} \le \delta_t$. A bounded quota-driven threshold search adapts $\delta_t$ so that $|\mathcal{I}_t| = n_t$, preserving the exact reveal schedule and number of model forward passes.
+2. **Dependency-Constrained Selection**: Candidates are scanned in descending order of $s _ {t,i}$ and greedily accepted into the commit set $\mathcal{I} _ t$ only if $\max _ {j \in \mathcal{I} _ t} D _ {t,ij} \le \delta _ t$. A bounded quota-driven threshold search adapts $\delta _ t$ so that $|\mathcal{I} _ t| = n _ t$, preserving the exact reveal schedule and number of model forward passes.
 
 ---
 
@@ -189,12 +197,12 @@ At decoding step $s$, let $\mathcal{M}_s$ denote masked token indices and $\over
 
 ## 🤗 Released Checkpoints
 
-We release our **Dep2C-Credit** post-trained weights for both **Lumina-DiMOO** and **Show-o** ($512 \times 512$ resolution), optimized with mixed rewards (**GenEval** `1.0` + **UnifiedReward** `0.2` + **HPSv3** `0.1` + **CLIP** `0.1`):
+We release our **Dep2C-Credit** post-trained weights for both **Lumina-DiMOO** and **Show-o** (at $512 \times 512$ resolution), optimized with mixed rewards (**GenEval** `1.0` + **UnifiedReward** `0.2` + **HPSv3** `0.1` + **CLIP** `0.1`):
 
 | Model | Base Backbone | Training Setup | Format | GenEval ↑ | DPG-Bench ↑ | Download |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
 | **Lumina-DiMOO + Dep2C** | [`Alpha-VLLM/Lumina-DiMOO`](https://huggingface.co/Alpha-VLLM/Lumina-DiMOO) | PEFT LoRA (`r=32, α=64`, Step 3800) | `safetensors` (~256 MB) | **0.92** | **83.69** | [🤗 Hugging Face](https://huggingface.co/Lin2408/Dep2C-Lumina-DiMOO-LoRA) |
-| **Show-o + Dep2C** | [`showlab/show-o-512x512`](https://huggingface.co/showlab/show-o-512x512) | Full-Parameter (Step 400) | `safetensors` / `.pth` | **0.86** | **84.37** | [🤗 Hugging Face](https://huggingface.co/Lin2408/Dep2C-Show-o) |
+| **Show-o + Dep2C** | [`showlab/show-o-512x512`](https://huggingface.co/showlab/show-o-512x512) | Full-Parameter (Step 400) | `safetensors` / `.pth` | **0.86** | **84.37** | [🤗 Hugging Face](https://huggingface.co/Lin2408/Dep2C-Show-o-Step400) |
 
 <details>
 <summary><b>Required Base Backbones & Tokenizers</b></summary>
